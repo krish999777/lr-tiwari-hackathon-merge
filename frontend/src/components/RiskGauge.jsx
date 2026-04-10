@@ -18,22 +18,14 @@ const RiskGauge = ({ score = 0, disease = 'N/A', confidence = 0 }) => {
 
   const label = pct < 0.3 ? 'Low Risk' : pct < 0.6 ? 'Moderate Risk' : 'High Risk';
 
-  // SVG arc calculation
+  // SVG dimensions
   const R = 70;
   const CX = 90;
-  const CY = 90;
-  const startAngle = 180;
-  const endAngle   = 180 + pct * 180;
-
-  const toRad  = (deg) => (deg * Math.PI) / 180;
-  const startX = CX + R * Math.cos(toRad(startAngle));
-  const startY = CY + R * Math.sin(toRad(startAngle));
-  const endX   = CX + R * Math.cos(toRad(endAngle));
-  const endY   = CY + R * Math.sin(toRad(endAngle));
-  const largeArc = pct > 0.5 ? 1 : 0;
+  const CY = 85;
+  const dashArray = Math.PI * R; // Length of the semi-circle
+  const dashOffset = dashArray * (1 - pct);
 
   const trackPath = `M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}`;
-  const fillPath  = `M ${startX} ${startY} A ${R} ${R} 0 ${largeArc} 1 ${endX} ${endY}`;
 
   return (
     <div
@@ -41,51 +33,74 @@ const RiskGauge = ({ score = 0, disease = 'N/A', confidence = 0 }) => {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: '1rem',
-        padding: '1.5rem',
-        background: 'var(--bg-card)',
-        border: '1px solid var(--border-subtle)',
-        borderRadius: 'var(--radius-xl)',
+        gap: '1.25rem',
+        padding: '2rem',
+        background: 'rgba(30, 39, 46, 0.4)',
+        backdropFilter: 'blur(10px)',
+        border: '1px solid rgba(255, 255, 255, 0.05)',
+        borderRadius: 'var(--radius-2xl)',
+        boxShadow: '0 20px 40px rgba(0, 0, 0, 0.2)',
+        width: '100%',
+        maxWidth: '400px',
+        margin: '0 auto',
       }}
     >
-      <svg width="180" height="100" viewBox="0 0 180 100" aria-label={`Risk score: ${Math.round(pct * 100)}%`}>
-        {/* Track */}
-        <path d={trackPath} fill="none" stroke="var(--border-default)" strokeWidth="12" strokeLinecap="round" />
-        {/* Fill */}
-        <path
-          d={fillPath}
-          fill="none"
-          stroke={color}
-          strokeWidth="12"
-          strokeLinecap="round"
-          style={{
-            filter: `drop-shadow(0 0 6px ${color})`,
-            transition: 'all 1s ease',
-          }}
-        />
-        {/* Center text */}
-        <text x={CX} y={CY - 8} textAnchor="middle" fill="var(--text-primary)" fontSize="22" fontWeight="700" fontFamily="Outfit, sans-serif">
-          {Math.round(pct * 100)}%
-        </text>
-        <text x={CX} y={CY + 12} textAnchor="middle" fill={color} fontSize="10" fontWeight="600">
-          {label}
-        </text>
-      </svg>
+      <div style={{ position: 'relative', width: '180px', height: '100px', display: 'flex', justifyContent: 'center' }}>
+        <svg width="180" height="100" viewBox="0 0 180 100" aria-label={`Risk score: ${Math.round(pct * 100)}%`}>
+          {/* Track */}
+          <path d={trackPath} fill="none" stroke="rgba(255, 255, 255, 0.08)" strokeWidth="12" strokeLinecap="round" />
+          {/* Fill using dash-array for perfect alignment */}
+          <path
+            d={trackPath}
+            fill="none"
+            stroke={color}
+            strokeWidth="12"
+            strokeLinecap="round"
+            strokeDasharray={dashArray}
+            strokeDashoffset={dashOffset}
+            style={{
+              filter: `drop-shadow(0 0 8px ${color})`,
+              transition: 'stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.5s ease',
+            }}
+          />
+          {/* Center text - Adjusted Y positions for better clearance */}
+          <text x={CX} y={CY - 15} textAnchor="middle" fill="var(--text-primary)" fontSize="28" fontWeight="800" fontFamily="Outfit, sans-serif">
+            {Math.round(pct * 100)}%
+          </text>
+          <text x={CX} y={CY + 18} textAnchor="middle" fill={color} fontSize="11" fontWeight="700" style={{ textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+            {label}
+          </text>
+        </svg>
+      </div>
 
-      <div style={{ textAlign: 'center' }}>
-        <div
+      <div style={{ textAlign: 'center', marginTop: '0.5rem' }}>
+        <h3
           style={{
             fontFamily: 'var(--font-display)',
-            fontSize: 'var(--text-lg)',
-            fontWeight: 700,
-            marginBottom: '0.25rem',
+            fontSize: 'var(--text-xl)',
+            fontWeight: 800,
+            marginBottom: '0.5rem',
+            color: 'var(--text-primary)',
+            background: `linear-gradient(45deg, var(--text-primary), ${color})`,
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
           }}
         >
           {disease}
-        </div>
-        <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}>
+        </h3>
+        <div style={{ 
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '0.5rem',
+          fontSize: 'var(--text-sm)', 
+          color: 'var(--text-secondary)',
+          background: 'rgba(255, 255, 255, 0.03)',
+          padding: '0.4rem 1rem',
+          borderRadius: '100px',
+          border: '1px solid rgba(255, 255, 255, 0.05)'
+        }}>
           Confidence:{' '}
-          <span style={{ color, fontWeight: 600 }}>{confidence}%</span>
+          <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{confidence}%</span>
         </div>
       </div>
     </div>

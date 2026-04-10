@@ -6,13 +6,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      '/auth': 'http://localhost:5005',
-      '/patient': 'http://localhost:5005',
-      '/doctor': 'http://localhost:5005',
-      '/hospitals': 'http://localhost:5005',
-      '/predict': 'http://localhost:5005',
-      '/chat': 'http://localhost:5005',
-      '/sync': 'http://localhost:5005',
+      '/api': 'http://localhost:5005',
     },
   },
 });

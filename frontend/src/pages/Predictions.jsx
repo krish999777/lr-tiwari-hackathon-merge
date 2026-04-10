@@ -83,9 +83,23 @@ const Predictions = () => {
                     disease={patientData.predictedDisease}
                     confidence={patientData.confidence}
                   />
-                  <div style={{ marginTop: '1.25rem', textAlign: 'center' }}>
-                    <button className="btn btn-ghost btn-sm" onClick={handlePredict} disabled={!canPredict || loading}>
-                      ↻ Re-run Prediction
+                  <div style={{ marginTop: '2rem', textAlign: 'center' }}>
+                    <button 
+                      className="btn btn-ghost" 
+                      onClick={handlePredict} 
+                      disabled={!canPredict || loading}
+                      style={{
+                        padding: '0.6rem 1.5rem',
+                        fontSize: 'var(--text-xs)',
+                        opacity: 0.8,
+                        letterSpacing: '0.05em',
+                        textTransform: 'uppercase',
+                        fontWeight: 600,
+                        border: '1px solid rgba(255, 255, 255, 0.1)',
+                        borderRadius: 'var(--radius-lg)'
+                      }}
+                    >
+                      ↻ Re-run Analysis
                     </button>
                   </div>
                 </>

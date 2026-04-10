@@ -25,52 +25,22 @@ router.post('/', protect, requireRole('patient'), async (req, res, next) => {
     const symptomList = symptoms || [];
     const symptomCount = symptomList.length;
 
-    // Map simple inputs → diabetes model inputs with high sensitivity to symptom count
-    // A normal glucose is ~100. We boost it significantly if many symptoms are present.
-    const mappedData = {
-      pregnancies: 1,
-      glucose: 100 + (symptomCount * 15) + (symptomList.includes('Frequent Urination') ? 20 : 0),
-      bloodPressure: 80 + (symptomCount * 2),
-      skinThickness: 20,
-      insulin: 80 + (symptomCount * 10),
-      bmi: bmi,
-      diabetesPedigreeFunction: 0.5 + (symptomCount * 0.05),
-      age: age,
-    };
-
     console.log('Sending to ML URL:', `${process.env.ML_SERVICE_URL}/predict`);
-    console.log('Payload:', JSON.stringify(mappedData, null, 2));
     const mlResponse = await axios.post(
       `${process.env.ML_SERVICE_URL}/predict`,
-      mappedData,
+      { age, bmi, symptoms: symptomList },
       { timeout: 5000 }
     );
 
-    console.log('ML RAW Success:', mlResponse.data);
-
-    // Map the simple ML output to the detailed structure the frontend expects
-    let risk = mlResponse.data.risk;
-
-    // Soft Override for Demo: If many symptoms are present, force high risk even if ML model is unsure
-    if (symptomCount >= 5) {
-      risk = 1;
-    }
-
-    const mappedResult = {
-      riskScore: risk === 1 ? (0.75 + (symptomCount * 0.02)) : (0.1 + (symptomCount * 0.05)),
-      predictedDisease: risk === 1 ? 'High Risk of Lifestyle Diseases' : 'Low Risk / Healthy',
-      confidence: risk === 1 ? (85 + symptomCount) : (90 + symptomCount),
-    };
-
-    // Cap values
-    mappedResult.riskScore = Math.min(mappedResult.riskScore, 0.98);
-    mappedResult.confidence = Math.min(mappedResult.confidence, 99.0);
-
-    console.log('ML Mapped Success:', mappedResult);
+    console.log('ML Response:', mlResponse.data);
 
     return res.status(200).json({
       success: true,
-      riskResult: mappedResult,
+      riskResult: {
+        riskScore: mlResponse.data.riskScore,
+        predictedDisease: mlResponse.data.predictedDisease,
+        confidence: mlResponse.data.confidence,
+      },
     });
 
   } catch (error) {

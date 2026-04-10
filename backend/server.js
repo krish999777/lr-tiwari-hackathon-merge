@@ -52,13 +52,13 @@ app.get('/health', (req, res) => {
 });
 
 // Routes
-app.use('/auth', authRoutes);
-app.use('/patient', patientRoutes);
-app.use('/doctor', doctorRoutes);
-app.use('/hospitals', hospitalRoutes);
-app.use('/predict', predictRoutes);
-app.use('/chat', chatRoutes);
-app.use('/sync', syncRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/patient', patientRoutes);
+app.use('/api/doctor', doctorRoutes);
+app.use('/api/hospitals', hospitalRoutes);
+app.use('/api/predict', predictRoutes);
+app.use('/api/chat', chatRoutes);
+app.use('/api/sync', syncRoutes);
 
 // 404 handler
 app.use('*', (req, res) => {

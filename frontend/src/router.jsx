@@ -12,6 +12,7 @@ import Predictions      from './pages/Predictions.jsx';
 import Hospitals        from './pages/Hospitals.jsx';
 import Doctors          from './pages/Doctors.jsx';
 import Chat             from './pages/Chat.jsx';
+import CreateHospital    from './pages/CreateHospital.jsx';
 
 // Guards
 import ProtectedRoute   from './components/ProtectedRoute.jsx';
@@ -56,6 +57,7 @@ const router = createBrowserRouter([
     element: <ProtectedRoute role="doctor" />,
     children: [
       { path: '/doctors/patients', element: <DoctorDashboard /> },
+      { path: '/hospitals/create', element: <CreateHospital /> },
     ],
   },
 

@@ -34,7 +34,15 @@ export const setHospital = async (req, res, next) => {
       hospital = await Hospital.findById(hospitalId);
       if (!hospital) return res.status(404).json({ message: 'Hospital not found' });
     } else if (newHospital) {
-      hospital = await Hospital.create({ ...newHospital, createdBy: req.user._id });
+      // Map flat lat/lng from frontend to nested coordinates for schema
+      const { lat, lng, ...rest } = newHospital;
+      const hospitalData = { ...rest, createdBy: req.user._id };
+      
+      if (lat && lng) {
+        hospitalData.coordinates = { lat: parseFloat(lat), lng: parseFloat(lng) };
+      }
+      
+      hospital = await Hospital.create(hospitalData);
     } else {
       return res.status(400).json({ message: 'Provide hospitalId or newHospital data' });
     }

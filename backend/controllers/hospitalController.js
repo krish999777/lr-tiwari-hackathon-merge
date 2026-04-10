@@ -65,3 +65,34 @@ export const getDoctors = async (req, res, next) => {
     next(error);
   }
 };
+export const createHospital = async (req, res, next) => {
+  try {
+    if (req.user.role !== 'doctor') {
+      return res.status(403).json({ message: 'Only doctors can create hospitals' });
+    }
+
+    const { name, address, phone, email, specialities, lat, lng } = req.body;
+
+    if (!name) {
+      return res.status(400).json({ message: 'Hospital name is required' });
+    }
+
+    const hospitalData = {
+      name,
+      address,
+      phone,
+      email,
+      specialities: specialities || [],
+    };
+
+    if (lat && lng) {
+      hospitalData.coordinates = { lat: parseFloat(lat), lng: parseFloat(lng) };
+    }
+
+    const hospital = await Hospital.create(hospitalData);
+
+    res.status(201).json({ success: true, data: hospital });
+  } catch (error) {
+    next(error);
+  }
+};

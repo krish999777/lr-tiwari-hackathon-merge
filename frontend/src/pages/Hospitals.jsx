@@ -4,7 +4,9 @@ import L from 'leaflet';
 import Sidebar from '../components/Sidebar.jsx';
 import Navbar from '../components/Navbar.jsx';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
+import useAuthStore from '../store/authStore.js';
 import { getHospitals } from '../services/hospitalService.js';
+import { Link } from 'react-router-dom';
 import '../styles/dashboard.css';
 
 // ── Fix default Leaflet marker icon (Vite/Webpack asset issue) ──
@@ -54,6 +56,7 @@ const Hospitals = () => {
   const [flyTarget, setFlyTarget]       = useState(null);
   const [userLocation, setUserLocation] = useState(null);
   const [geocoding, setGeocoding]       = useState(false);
+  const { user } = useAuthStore();
   const cardRefs                        = useRef({});
 
   // Request user's geolocation for a personalised map centre
@@ -141,15 +144,23 @@ const Hospitals = () => {
         <Navbar title="Hospitals" />
         <main className="dashboard-content" id="main-content" style={{ padding: '1.5rem' }}>
 
-          <div className="page-header animate-fadeIn" style={{ marginBottom: '1rem' }}>
-            <h2 className="page-title">Find Hospitals</h2>
-            <p className="page-subtitle">
-              Powered by{' '}
-              <a href="https://www.openstreetmap.org" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary)' }}>
-                OpenStreetMap
-              </a>{' '}
-              — free &amp; open, no API key needed.
-            </p>
+          <div className="page-header animate-fadeIn" style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <div>
+              <h2 className="page-title">Find Hospitals</h2>
+              <p className="page-subtitle">
+                Powered by{' '}
+                <a href="https://www.openstreetmap.org" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary)' }}>
+                  OpenStreetMap
+                </a>{' '}
+                — free &amp; open, no API key needed.
+              </p>
+            </div>
+            
+            {user?.role === 'doctor' && (
+              <Link to="/hospitals/create" className="btn btn-primary btn-sm">
+                ➕ Add Hospital
+              </Link>
+            )}
           </div>
 
           {/* Filters */}
