@@ -25,7 +25,7 @@ export const getPatientData = async (req, res, next) => {
 export const updatePatientData = async (req, res, next) => {
   try {
     // Phase 2 fields — stubs for now
-    const { age, height, weight, symptoms, consentGiven } = req.body;
+    const { age, height, weight, symptoms, consentGiven, riskScore, predictedDisease, confidence } = req.body;
 
     const updateFields = {};
     if (age !== undefined) updateFields.age = age;
@@ -33,6 +33,11 @@ export const updatePatientData = async (req, res, next) => {
     if (weight !== undefined) updateFields.weight = weight;
     if (symptoms !== undefined) updateFields.symptoms = symptoms;
     if (consentGiven !== undefined) updateFields.consentGiven = consentGiven;
+ 
+    // ML prediction outputs
+    if (riskScore !== undefined) updateFields.riskScore = riskScore;
+    if (predictedDisease !== undefined) updateFields.predictedDisease = predictedDisease;
+    if (confidence !== undefined) updateFields.confidence = confidence;
     updateFields.lastUpdated = new Date();
 
     // BMI auto-calc is handled in pre-save hook when using save()

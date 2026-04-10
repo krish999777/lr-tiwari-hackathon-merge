@@ -1,8 +1,9 @@
+import dotenv from 'dotenv';
+dotenv.config();
 import express from 'express';
 import http from 'http';
 import { Server } from 'socket.io';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import connectDB from './config/db.js';
 import { socketHandler } from './socket/socketHandler.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -15,8 +16,6 @@ import hospitalRoutes from './routes/hospital.js';
 import predictRoutes from './routes/predict.js';
 import chatRoutes from './routes/chat.js';
 import syncRoutes from './routes/sync.js';
-
-dotenv.config();
 
 // Connect to MongoDB
 connectDB();
